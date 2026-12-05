@@ -25,6 +25,11 @@ object CompanionActions {
     // from the merchant repairItem() above.
     fun useItem(id: String) = runCommand("CMP:use $id")
 
+    // Open the native Recharge or self-enchant window with a filled soul gem (CMP:soulgem).
+    fun rechargeWithSoulGem(id: String) = runCommand("CMP:soulgem recharge|$id")
+
+    fun enchantWithSoulGem(id: String) = runCommand("CMP:soulgem enchant|$id")
+
     fun refreshJournal() = runCommand("CMP:journal")
 
     // Opens the in-game world map (Lua handles CMP:openmap via AddUiMode).

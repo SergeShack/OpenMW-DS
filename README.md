@@ -68,7 +68,7 @@ The game runs at a 30 fps limit, and most of the work went into frames that miss
 - The bottom screen's service screens (training, spell buying, travel, repair, rest, persuasion, alchemy, enchanting,
   spellmaking, level up) share one set of text sizes, with larger text on the smallest ones.
 - **Inventory cards** show every name at one size, shortened before it is cut; potions and scrolls show their first
-  effect, and a filled soul gem names its soul.
+  effect, and a filled soul gem names its soul and offers Recharge and Enchant in its menu.
 - **Mod profiles**: several mod setups kept by name and switched from the launcher's load order, each opening the Load
   window on the last character played with it.
 

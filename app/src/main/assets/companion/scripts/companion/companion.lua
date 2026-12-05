@@ -2154,6 +2154,39 @@ local function useItem(arg)
     emit("COMPANION_DEBUG: use " .. arg)
 end
 
+-- Recharge / Enchant with a filled soul gem, from the item menu. Native use() on the gem asks
+-- "Recharge or Make Enchantment?" (SoulgemDialog) and then pushes GM_Recharge or GM_Enchanting with
+-- the gem as the window's ptr; this pushes the chosen mode directly. The checks ActionSoulgem makes
+-- before asking are repeated here with the same messages. Its combat test (isPlayerInCombat) has no
+-- Lua binding, so a live combat target stands in for it.
+local function openSoulGemMode(arg)
+    local kind, id = string.match(arg, "^(%a+)|(.+)$")
+    local mode = (kind == "recharge" and "Recharge") or (kind == "enchant" and "Enchanting") or nil
+    if not mode then return end
+    local found = nil
+    for _, item in ipairs(types.Actor.inventory(self):getAll()) do
+        if stackId(item) == id then found = item; break end
+    end
+    if not found then found = types.Actor.inventory(self):find(id) end
+    if not found or not types.Miscellaneous.objectIsInstance(found) then
+        emit("COMPANION_DEBUG: soulgem - not found: " .. id)
+        return
+    end
+    local function notify(gmst)
+        pcall(function() require('openmw.ui').showMessage(core.getGMST(gmst)) end)
+    end
+    if combatTarget then notify('sInventoryMessage5'); return end
+    local soul = nil
+    pcall(function() soul = types.Item.itemData(found).soul end)
+    if not soul or soul == "" then notify('sNotifyMessage32'); return end
+    if not types.Creature.records[soul] then
+        emit("COMPANION_DEBUG: soulgem - soul record not found: " .. tostring(soul))
+        return
+    end
+    self:sendEvent('AddUiMode', { mode = mode, target = found })
+    emit("COMPANION_DEBUG: soulgem " .. kind .. " " .. id)
+end
+
 -- ===== On-demand item / spell info (CMP:info) =====
 
 local function capitalize(s)
@@ -3820,6 +3853,8 @@ local function dispatchCommand(command)
         -- potion/ingredient drops out of the list promptly (the slow tick would too).
         useItem(arg)
         exportInventory()
+    elseif action == "soulgem" then
+        openSoulGemMode(arg)
     elseif action == "drop" then
         local id, countStr = string.match(arg, "^(.+)|(%d+)$")
         if id then

@@ -17318,8 +17318,9 @@ private fun itemPrimaryAction(
     }
 }
 
-/** The long-press context menu for an inventory item (Equip/Unequip, Read, Use, Info, Drop,
- *  Favourite), lifted verbatim from ItemRow so List and Cards share one identical menu. */
+/** The long-press context menu for an inventory item (Equip/Unequip, Read, Use, Recharge/Enchant
+ *  for a filled soul gem, Info, Drop, Favourite), lifted verbatim from ItemRow so List and Cards
+ *  share one identical menu. */
 @Composable
 private fun ItemContextMenu(
     item: InventoryItem,
@@ -17369,6 +17370,19 @@ private fun ItemContextMenu(
             DropdownMenuItem(
                 text = { Text(item.useVerb(), fontFamily = MwBody, fontSize = 13.sp) },
                 onClick = { onDismiss(); CompanionActions.useItem(item.id) },
+                colors = menuItemColors
+            )
+        }
+        if (item.soul.isNotEmpty()) {
+            val target = item.stackId.ifEmpty { item.id }
+            DropdownMenuItem(
+                text = { Text("Recharge", fontFamily = MwBody, fontSize = 13.sp) },
+                onClick = { onDismiss(); CompanionActions.rechargeWithSoulGem(target) },
+                colors = menuItemColors
+            )
+            DropdownMenuItem(
+                text = { Text("Enchant", fontFamily = MwBody, fontSize = 13.sp) },
+                onClick = { onDismiss(); CompanionActions.enchantWithSoulGem(target) },
                 colors = menuItemColors
             )
         }
