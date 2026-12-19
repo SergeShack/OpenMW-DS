@@ -1183,10 +1183,12 @@ class EngineActivity : SDLActivity() {
 
         /**
          * Push whether the bottom screen shows the companion (companion-inventory-dpad.patch). While
-         * true, D-pad left/right/down and R3 work its inventory during play instead of their bindings.
+         * true, D-pad left/right/down work its inventory during play instead of their bindings, and so
+         * does R3 for a few seconds after them. The other two tell whether the gyroscope is worked by
+         * that button, which is then left to it.
          */
         @JvmStatic
-        external fun setCompanionInventoryPad(active: Boolean)
+        external fun setCompanionInventoryPad(active: Boolean, gyroUsesDpadDown: Boolean, gyroUsesR3: Boolean)
 
         /**
          * Push whether a bottom-screen quantity selector is open. While true, native
@@ -1907,7 +1909,13 @@ class EngineActivity : SDLActivity() {
         // The companion inventory's D-pad during play, on while the companion screen is shown.
         lifecycleScope.launch {
             GameStateRepository.inventoryPadActive.collect { active ->
-                runCatching { setCompanionInventoryPad(active) }
+                runCatching {
+                    setCompanionInventoryPad(
+                        active,
+                        org.openmw.utils.GyroControl.usesButton(android.view.KeyEvent.KEYCODE_DPAD_DOWN),
+                        org.openmw.utils.GyroControl.usesButton(android.view.KeyEvent.KEYCODE_BUTTON_THUMBR)
+                    )
+                }
             }
         }
 

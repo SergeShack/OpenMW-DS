@@ -191,8 +191,8 @@ object GameStateRepository {
 
     private const val INVENTORY_PAD_RECENT_MS = 5000L
 
-    /** Set by the companion screen while it is shown: native then sends D-pad left/right/down and
-     *  R3 as [invPadEvent] during play. */
+    /** Set by the companion screen while it is shown: native then sends D-pad left/right/down, and R3
+     *  for a few seconds after them, as [invPadEvent] during play. */
     val inventoryPadActive = MutableStateFlow(false)
 
     // Live analog thumbstick state for the DS map (COMPANION_STICK). Unlike navEvent this is STATE,

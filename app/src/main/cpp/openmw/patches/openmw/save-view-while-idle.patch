@@ -1,0 +1,24 @@
+--- a/apps/openmw/mwrender/camera.hpp
++++ b/apps/openmw/mwrender/camera.hpp
+@@ -99,5 +99,8 @@
+ 
+         bool isVanityOrPreviewModeEnabled() const { return mMode == Mode::Vanity || mMode == Mode::Preview; }
+         Mode getMode() const { return mMode; }
++        // OpenMW-DS: whether the view is first person, or goes back to it once the camera stops circling
++        // the idle player or looking around.
++        bool isFirstPersonView() const { return mFirstPersonView; }
+         std::optional<Mode> getQueuedMode() const { return mQueuedMode; }
+         void setMode(Mode mode, bool force = true);
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -423,7 +423,9 @@
+         writer.endRecord(ESM::REC_ENAB);
+ 
+         writer.startRecord(ESM::REC_CAM_);
+-        writer.writeHNT("FIRS", isFirstPerson());
++        // OpenMW-DS: the player's own view. isFirstPerson is false while the camera circles the idle
++        // player, and a game saved then was loaded in third person.
++        writer.writeHNT("FIRS", mRendering->getCamera()->isFirstPersonView());
+         writer.endRecord(ESM::REC_CAM_);
+     }
+ 
