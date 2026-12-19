@@ -1,12 +1,16 @@
 --- a/apps/openmw/mwinput/controllermanager.cpp
 +++ b/apps/openmw/mwinput/controllermanager.cpp
-@@ -64,10 +64,47 @@
+@@ -64,10 +64,55 @@
  // companion-map-export.patch (an identical redeclaration is legal and keeps the patches
  // independently resettable).
  extern "C" bool companionDsMapActive();
 +// COMPANION: defined in androidmain.cpp. While the bottom screen shows the companion, D-pad left, right
-+// and down and R3 work its inventory during play. D-pad up still opens the game's own inventory.
++// and down work its inventory during play, and so does R3 for a few seconds after them. D-pad up still
++// opens the game's own inventory.
 +extern "C" bool companionInventoryPadActive();
++// COMPANION: the gyroscope is worked by this button, so it is kept for the gyroscope.
++extern "C" bool companionGyroUsesDpadDown();
++extern "C" bool companionGyroUsesR3();
  #endif
  
  namespace MWInput
@@ -22,6 +26,10 @@
 +        int sInventoryPadRepeatButton = -1;
 +        float sInventoryPadRepeatTimer = 0.f;
 +        int sInventoryPadRepeatCount = 0;
++        // Seconds left in which R3 works the inventory, started over by each press that works it. After
++        // that R3 does what it is bound to, the change of view unless the player picked another action.
++        constexpr float sInventoryPadRecentTime = 5.f;
++        float sInventoryPadRecent = 0.f;
 +        // R3: a short press shows the item's details, holding it uses the item.
 +        constexpr float sInventoryPadHoldTime = 0.4f;
 +        bool sInventoryPadR3Down = false;
@@ -48,7 +56,7 @@
      ControllerManager::ControllerManager(BindingsManager* bindingsManager, MouseManager* mouseManager,
          const std::filesystem::path& userControllerBindingsFile, const std::filesystem::path& controllerBindingsFile)
          : mBindingsManager(bindingsManager)
-@@ -134,6 +171,37 @@
+@@ -134,6 +179,41 @@
  
      void ControllerManager::update(float dt)
      {
@@ -62,8 +70,11 @@
 +                sInventoryPadRepeatButton = -1;
 +                sInventoryPadR3Down = false;
 +            }
++            if (sInventoryPadRecent > 0.f)
++                sInventoryPadRecent -= dt;
 +            if (sInventoryPadRepeatButton >= 0)
 +            {
++                sInventoryPadRecent = sInventoryPadRecentTime;
 +                sInventoryPadRepeatTimer -= dt;
 +                if (sInventoryPadRepeatTimer <= 0.f)
 +                {
@@ -74,6 +85,7 @@
 +            }
 +            if (sInventoryPadR3Down && !sInventoryPadR3Used)
 +            {
++                sInventoryPadRecent = sInventoryPadRecentTime;
 +                sInventoryPadR3Time += dt;
 +                if (sInventoryPadR3Time >= sInventoryPadHoldTime)
 +                {
@@ -86,7 +98,7 @@
          // A d-pad direction held in a menu keeps moving the selection, as in console games: after a short
          // pause it repeats, and after a few steps it goes faster, so a long list can be scrolled through
          // without pressing again and again.
-@@ -515,6 +583,34 @@
+@@ -515,6 +595,41 @@
              { MWBase::LuaManager::InputEvent::ControllerPressed, arg.button });
  
          mJoystickLastUsed = true;
@@ -100,6 +112,8 @@
 +            {
 +                Log(Debug::Info) << signal;
 +                sInventoryPadHeld[arg.button] = true;
++                if (arg.button != SDL_CONTROLLER_BUTTON_DPAD_DOWN || !companionGyroUsesDpadDown())
++                    sInventoryPadRecent = sInventoryPadRecentTime;
 +                if (arg.button != SDL_CONTROLLER_BUTTON_DPAD_DOWN)
 +                {
 +                    sInventoryPadRepeatButton = arg.button;
@@ -108,7 +122,12 @@
 +                }
 +                return;
 +            }
-+            if (arg.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK)
++            if (arg.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK && companionGyroUsesR3())
++            {
++                sInventoryPadHeld[arg.button] = true;
++                return;
++            }
++            if (arg.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK && sInventoryPadRecent > 0.f)
 +            {
 +                sInventoryPadHeld[arg.button] = true;
 +                sInventoryPadR3Down = true;
@@ -121,7 +140,7 @@
          if (MWBase::Environment::get().getWindowManager()->isGuiMode())
          {
              if (isGuiDpadButton(arg.button))
-@@ -563,6 +659,22 @@
+@@ -563,6 +678,22 @@
      {
          if (arg.button == mHeldGuiDpadButton)
              mHeldGuiDpadButton = -1;

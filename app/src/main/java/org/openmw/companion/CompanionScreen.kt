@@ -1228,8 +1228,8 @@ private fun CompanionScreenContent() {
     // Dismiss the item info popup when the tab changes so it never lingers over another screen.
     LaunchedEffect(tab) { ItemInfoPopupState.close() }
 
-    // While this screen is shown, D-pad left/right/down and R3 work the inventory cards during play
-    // (companion-inventory-dpad.patch). From another tab the first press opens the inventory;
+    // While this screen is shown, D-pad left/right/down work the inventory cards during play, and so
+    // does R3 for a few seconds after them (companion-inventory-dpad.patch). From another tab the first press opens the inventory;
     // ItemCardGrid and InventoryPanel take the presses after that.
     DisposableEffect(Unit) {
         GameStateRepository.inventoryPadActive.value = true

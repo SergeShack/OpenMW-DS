@@ -187,9 +187,12 @@ static std::atomic<bool> g_companionDsTravel{ false };      // GM_Travel
 static std::atomic<bool> g_companionNavActive{ false };
 
 // Pushed from Kotlin (setCompanionInventoryPad). True while the bottom screen shows the companion:
-// during play, D-pad left, right and down and R3 then work its inventory instead of their bindings.
-// Read by ControllerManager (companion-inventory-dpad.patch).
+// during play, D-pad left, right and down then work its inventory instead of their bindings, and so
+// does R3 for a few seconds after them. The other two are true while the gyroscope is worked by that
+// button. Read by ControllerManager (companion-inventory-dpad.patch).
 static std::atomic<bool> g_companionInventoryPadActive{ false };
+static std::atomic<bool> g_companionGyroUsesDpadDown{ false };
+static std::atomic<bool> g_companionGyroUsesR3{ false };
 
 // True while a bottom-screen quantity selector is open (pushed from Kotlin). Read by
 // ControllerManager (companion-controller-nav.patch): while set, the controller B button is
@@ -1215,6 +1218,14 @@ extern "C" bool companionInventoryPadActive()
 {
     return g_companionInventoryPadActive.load();
 }
+extern "C" bool companionGyroUsesDpadDown()
+{
+    return g_companionGyroUsesDpadDown.load();
+}
+extern "C" bool companionGyroUsesR3()
+{
+    return g_companionGyroUsesR3.load();
+}
 // Read by ControllerManager (companion-controller-nav.patch): true while a quantity selector is up,
 // so B cancels just the selector (COMPANION_NAV_CANCEL) rather than closing the whole overlay.
 extern "C" bool companionQtySelectorOpen()
@@ -1245,8 +1256,11 @@ Java_org_openmw_EngineActivity_setCompanionNavActive(JNIEnv* /*env*/, jclass /*c
 }
 // Pushed from Kotlin whenever the companion's inventory D-pad state changes (see g_companionInventoryPadActive).
 extern "C" JNIEXPORT void JNICALL
-Java_org_openmw_EngineActivity_setCompanionInventoryPad(JNIEnv* /*env*/, jclass /*cls*/, jboolean active)
+Java_org_openmw_EngineActivity_setCompanionInventoryPad(
+    JNIEnv* /*env*/, jclass /*cls*/, jboolean active, jboolean gyroUsesDpadDown, jboolean gyroUsesR3)
 {
+    g_companionGyroUsesDpadDown.store(gyroUsesDpadDown == JNI_TRUE);
+    g_companionGyroUsesR3.store(gyroUsesR3 == JNI_TRUE);
     g_companionInventoryPadActive.store(active == JNI_TRUE);
 }
 // Pushed from Kotlin whenever a quantity selector opens/closes. Caches into
