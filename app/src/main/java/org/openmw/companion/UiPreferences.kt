@@ -847,6 +847,7 @@ object UiPreferences {
     private const val MINIMAP_ZOOM = "minimap_zoom"
     private const val TOP_KEYBOARD_BUTTON = "top_keyboard_button"
     private const val TOP_QUICK_SLOTS_BUTTON = "top_quick_slots_button"
+    private const val INVENTORY_DPAD = "inventory_dpad"
     // Moved/resized top-screen conversation panels: one rect per layout, as four floats under this
     // prefix + the layout name + _x/_y/_w/_h. See PanelRect.
     private const val CONVERSATION_RECT = "conversation_rect_"
@@ -1053,6 +1054,10 @@ object UiPreferences {
 
     // The same opt-in for the quick slot button, which the Single Screen profile always draws.
     private val topQuickSlotsButtonFlow = MutableStateFlow(false)
+
+    // Whether D-pad left/right/down (and R3 after them) work the bottom screen's inventory during
+    // play. Off leaves them to the controller bindings, so they can be bound to other actions.
+    private val inventoryDpadFlow = MutableStateFlow(true)
 
     // Where the player has put the top-screen conversation panel, per layout. Only SPLIT and TOP
     // have a top-screen panel; BOTTOM is never stored.
@@ -1316,6 +1321,7 @@ object UiPreferences {
         minimapZoomFlow.value = p.getFloat(MINIMAP_ZOOM, MINIMAP_ZOOM_DEFAULT).coerceIn(MINIMAP_ZOOM_RANGE)
         topKeyboardButtonFlow.value = p.getBoolean(TOP_KEYBOARD_BUTTON, false)
         topQuickSlotsButtonFlow.value = p.getBoolean(TOP_QUICK_SLOTS_BUTTON, false)
+        inventoryDpadFlow.value = p.getBoolean(INVENTORY_DPAD, true)
         conversationRectFlows.forEach { (loc, flow) -> flow.value = readPanelRect(p, CONVERSATION_RECT + loc.name) }
         developerModeFlow.value = p.getBoolean(DEVELOPER_MODE, false)
         // Looting / bartering offer exactly [Native][DS] as of Aug 21 2026, where DS *is* the
@@ -1862,6 +1868,15 @@ object UiPreferences {
     fun setTopQuickSlotsButton(context: Context, enabled: Boolean) {
         topQuickSlotsButtonFlow.value = enabled
         editor(context).putBoolean(TOP_QUICK_SLOTS_BUTTON, enabled).apply()
+    }
+
+    /** Whether the D-pad works the bottom screen's inventory during play. */
+    fun inventoryDpadFlow(): StateFlow<Boolean> = inventoryDpadFlow.asStateFlow()
+
+    /** Set whether the D-pad works the bottom screen's inventory during play, and persist. */
+    fun setInventoryDpad(context: Context, enabled: Boolean) {
+        inventoryDpadFlow.value = enabled
+        editor(context).putBoolean(INVENTORY_DPAD, enabled).apply()
     }
 
     /** The player's position and size for the top-screen conversation panel in [location] (SPLIT or

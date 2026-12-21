@@ -21756,6 +21756,7 @@ private fun OptionsSubPage(
                     item { ControlsReferenceRow(onOpen = onOpenControls) }
                     item { TouchInputRow() }
                     item { GameCursorRow() }
+                    item { InventoryDpadRow() }
                     item { TopKeyboardButtonRow() }
                     item { TopQuickSlotsButtonRow() }
                     item { InputPairNote() }
@@ -24802,6 +24803,45 @@ private fun GameCursorRow() {
                 active = !enabled,
                 enabled = true
             ) { UiPreferences.setGameCursor(context, false) }
+        }
+    }
+}
+
+/** Input row: whether D-pad left/right/down, and R3 for a few seconds after them, work the bottom
+ *  screen's inventory during play ([On][Off], default On; companion-inventory-dpad.patch). Off
+ *  leaves them to the controller bindings. Hidden on the Single Screen profile, which has no bottom
+ *  screen to work. */
+@Composable
+private fun InventoryDpadRow() {
+    val context = LocalContext.current
+    if (remember(context) { DisplayRoles.singleScreen(context) }) return
+    val enabled by UiPreferences.inventoryDpadFlow().collectAsState()
+
+    Column(Modifier.fillMaxWidth().padding(vertical = 9.dp)) {
+        Text("D-pad inventory", color = Bone, fontSize = 14.sp, fontFamily = MwBody)
+        Text(
+            "During play, D-pad left, right and down move through the inventory on the bottom " +
+                "screen, and R3 right after them inspects or uses the item. Turn this off to bind " +
+                "those buttons to other actions in the game's controller settings.",
+            color = BoneDim,
+            fontSize = 10.sp,
+            fontFamily = MwBody,
+            modifier = Modifier.padding(top = 1.dp)
+        )
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OptionPill(
+                Modifier.weight(1f),
+                label = "On",
+                active = enabled,
+                enabled = true
+            ) { UiPreferences.setInventoryDpad(context, true) }
+            OptionPill(
+                Modifier.weight(1f),
+                label = "Off",
+                active = !enabled,
+                enabled = true
+            ) { UiPreferences.setInventoryDpad(context, false) }
         }
     }
 }
