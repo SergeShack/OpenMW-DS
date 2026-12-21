@@ -80,7 +80,8 @@ The game runs at a 30 fps limit, and most of the work went into frames that miss
 - During play, D-pad left and right step through the bottom screen's inventory cards (held, they keep going), down
   goes to the next category. For a few seconds after that a tap on R3 shows the item's details and holding R3 uses it;
   otherwise a tap on R3 switches between first and third person. D-pad up still opens the game's own inventory.
-  To bind those buttons to other actions instead, turn off **D-pad inventory** in Options → Controls.
+  To bind those buttons to other actions instead, turn off **D-pad inventory** in Options → Controls on the bottom
+  screen (open the pause menu, the options show up there).
 - **Gyroscope** in the launcher: it turns the camera all the time, while a button is held, or switched on and off
   by a button. A controller connected over Bluetooth can turn it with its own gyroscope when Android can read it
   (DualSense, DualShock 4, Switch Pro Controller), calibrated while the controller lies still. Its axes can be
