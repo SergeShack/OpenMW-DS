@@ -1906,9 +1906,13 @@ class EngineActivity : SDLActivity() {
             }
         }
 
-        // The companion inventory's D-pad during play, on while the companion screen is shown.
+        // The companion inventory's D-pad during play, on while the companion screen is shown and the
+        // player has not given those buttons back to the bindings.
         lifecycleScope.launch {
-            GameStateRepository.inventoryPadActive.collect { active ->
+            combine(
+                GameStateRepository.inventoryPadActive,
+                UiPreferences.inventoryDpadFlow(),
+            ) { shown, enabled -> shown && enabled }.distinctUntilChanged().collect { active ->
                 runCatching {
                     setCompanionInventoryPad(
                         active,

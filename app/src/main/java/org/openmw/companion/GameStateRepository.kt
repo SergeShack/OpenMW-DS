@@ -181,7 +181,8 @@ object GameStateRepository {
     /** Whether the inventory was worked by the D-pad or R3 in the last few seconds, so its focus is
      *  in use. A touch control can then take a held finger as "use the focused item". */
     fun inventoryPadRecent(): Boolean =
-        inventoryPadActive.value && android.os.SystemClock.uptimeMillis() - invPadAtMs < INVENTORY_PAD_RECENT_MS
+        inventoryPadActive.value && UiPreferences.inventoryDpadFlow().value &&
+            android.os.SystemClock.uptimeMillis() - invPadAtMs < INVENTORY_PAD_RECENT_MS
 
     /** Use the inventory's focused item, as holding R3 does. For touch controls, see [inventoryPadRecent]. */
     @Synchronized
